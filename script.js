@@ -5,6 +5,7 @@ let score = parseInt(localStorage.getItem("score")) || 0;
 let total = parseInt(localStorage.getItem("total")) || 0;
 let countdown = null;
 let timeLeft = 30;
+let answerRevealed = false;
 
 const app = document.getElementById("app");
 const scoreboard = document.getElementById("scoreboard");
@@ -20,7 +21,7 @@ function updateScoreboard() {
 }
 
 function updateTimer() {
-  timerDisplay.textContent = `⏳ Time left: ${timeLeft}`;
+  timerDisplay.textContent = `Time left: ${timeLeft}`;
 }
 
 function startTimer() {
@@ -77,27 +78,36 @@ function nextSentence() {
   const newIndex = Math.floor(Math.random() * sentences.length);
   currentIndex = newIndex;
   total++;
+  answerRevealed = false;
+  showAnswerBtn.disabled = false;
   renderSentence(currentIndex);
   updateScoreboard();
   startTimer();
 }
 
 function showAnswer(auto = false) {
+  if (currentIndex < 0 || answerRevealed) return;
+
   const s = sentences[currentIndex];
   const full = document.getElementById("fullSentence");
   const partsList = document.getElementById("partsList");
 
-  if (full && currentIndex >= 0) {
-    full.textContent = s.sentence;
-    s.parts.forEach(p => {
-      const li = document.createElement("li");
-      li.textContent = p;
-      partsList.appendChild(li);
-    });
-    if (!auto) score++;
-    clearInterval(countdown);
-    updateScoreboard();
-  }
+  if (!full || !partsList) return;
+
+  answerRevealed = true;
+  showAnswerBtn.disabled = true;
+  full.textContent = s.sentence;
+  partsList.innerHTML = "";
+
+  s.parts.forEach(p => {
+    const li = document.createElement("li");
+    li.textContent = p;
+    partsList.appendChild(li);
+  });
+
+  if (!auto) score++;
+  clearInterval(countdown);
+  updateScoreboard();
 }
 
 function resetScore() {
